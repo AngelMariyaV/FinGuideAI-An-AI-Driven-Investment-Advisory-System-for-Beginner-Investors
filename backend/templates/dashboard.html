@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinGuide - Dashboard</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/2921/2921226.png">
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        /* Extra styles to ensure premium design and correct layout spacing */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border-glass);
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: var(--text-main);
+        }
+
+        .status-badge .dot {
+            width: 8px;
+            height: 8px;
+            background: var(--success);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--success);
+        }
+
+        .data-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            border-radius: 16px;
+            padding: 16px 20px;
+            min-width: 170px;
+            box-shadow: var(--shadow-card);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+
+        .data-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+        }
+
+        .data-card-sm {
+            padding: 10px 16px;
+            min-width: 110px;
+        }
+
+        .profile-pill {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-glass);
+            color: var(--text-muted);
+            padding: 10px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            text-align: center;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .profile-pill.selected {
+            background: rgba(59, 130, 246, 0.1);
+            border-color: var(--primary);
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        .profile-option {
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid var(--border-glass);
+            padding: 16px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .profile-option.selected {
+            background: rgba(245, 158, 11, 0.08);
+            border-color: var(--accent);
+            color: var(--text-main);
+        }
+
+        .news-item {
+            display: flex;
+            flex-direction: column;
+            padding: 16px;
+            border-radius: 12px;
+            border: 1px solid var(--border-glass);
+            background: rgba(255, 255, 255, 0.01);
+            text-decoration: none;
+            color: var(--text-main);
+            transition: all 0.2s;
+        }
+
+        .news-item:hover {
+            background: rgba(255, 255, 255, 0.04);
+            border-color: var(--primary);
+        }
+
+        /* Floating chatbot custom design matching Chatbot.jsx */
+        .chatbot-trigger {
+            position: fixed;
+            bottom: 24px;
+            right: 24px;
+            border-radius: 50%;
+            width: 60px;
+            height: 60px;
+            padding: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 8px 32px rgba(59, 130, 246, 0.3);
+            border: none;
+            background: var(--primary);
+            color: white;
+            cursor: pointer;
+            z-index: 1000;
+            transition: transform 0.2s;
+        }
+
+        .chatbot-trigger:hover {
+            transform: scale(1.05);
+        }
+
+        .chatbot-panel {
+            position: fixed;
+            bottom: 96px;
+            right: 24px;
+            width: 380px;
+            height: 500px;
+            z-index: 1000;
+            display: none;
+            flex-direction: column;
+            overflow: hidden;
+            border-radius: 20px;
+        }
+
+        .chatbot-header {
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--border-glass);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        .chatbot-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .chatbot-input-area {
+            padding: 16px 20px;
+            border-top: 1px solid var(--border-glass);
+            display: flex;
+            gap: 10px;
+            background: rgba(0, 0, 0, 0.02);
+        }
+
+        /* Gamified Quiz styling */
+        .quiz-container {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-glass);
+            padding-bottom: 16px;
+        }
+
+        .xp-circle-container {
+            position: relative;
+            width: 100px;
+            height: 100px;
+        }
+
+        .xp-circle-bg {
+            fill: none;
+            stroke: rgba(255, 255, 255, 0.05);
+            stroke-width: 8;
+        }
+
+        .xp-circle-progress {
+            fill: none;
+            stroke: var(--accent);
+            stroke-width: 8;
+            stroke-linecap: round;
+            transform: rotate(-90deg);
+            transform-origin: 50% 50%;
+            transition: stroke-dashoffset 0.5s ease-out;
+        }
+
+        .xp-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 0.9rem;
+            font-weight: 700;
+            text-align: center;
+            line-height: 1.1;
+        }
+
+        .badge-display {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 4px;
+        }
+
+        .quiz-card {
+            padding: 24px;
+            background: rgba(255, 255, 255, 0.01);
+            border: 1px solid var(--border-glass);
+            border-radius: 16px;
+        }
+
+        .quiz-option {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid var(--border-glass);
+            border-radius: 10px;
+            padding: 14px 18px;
+            font-weight: 500;
+            color: var(--text-main);
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .quiz-option:hover {
+            border-color: var(--primary);
+            background: rgba(59, 130, 246, 0.05);
+        }
+
+        .quiz-option.correct {
+            border-color: var(--success);
+            background: rgba(16, 185, 129, 0.1);
+            color: var(--success);
+            font-weight: 600;
+        }
+
+        .quiz-option.incorrect {
+            border-color: var(--danger);
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger);
+            font-weight: 600;
+        }
+
+        /* Congratulations Glow effect */
+        .glow-alert {
+            background: linear-gradient(135deg, rgba(245, 158, 11, 0.15), rgba(59, 130, 246, 0.15));
+            border: 1.5px solid var(--accent);
+            box-shadow: 0 0 20px rgba(245, 158, 11, 0.2);
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        /* General Utilities */
+        .flex-wrap { flex-wrap: wrap; }
+        .w-full { width: 100%; }
+        .justify-end { justify-content: flex-end; }
+        .text-accent { color: var(--accent) !important; }
+        .text-primary { color: var(--primary) !important; }
+        .text-muted { color: var(--text-muted) !important; }
+        .align-self-start { align-self: flex-start; }
+        .align-self-end { align-self: flex-end; }
+        
+        /* Layout Grid Override */
+        .overview-grid {
+            display: grid;
+            grid-template-columns: 1.3fr 1fr;
+            gap: 32px;
+        }
+
+        @media (max-width: 992px) {
+            .overview-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body data-theme="dark" class="dashboard-layout">
+
+    <!-- Left Navigation Sidebar -->
+    <aside class="sidebar animate-fade-in">
+        <div class="mb-4">
+            <h2 class="brand-text">
+                <i data-lucide="trending-up"></i>
+                FinGuide
+            </h2>
+        </div>
+        
+        <nav class="sidebar-menu">
+            <button class="menu-item active" data-target="overview">
+                <i data-lucide="layout-dashboard"></i>
+                <span>Overview</span>
+            </button>
+            <button class="menu-item" data-target="profile">
+                <i data-lucide="user"></i>
+                <span>Profile</span>
+            </button>
+            <button class="menu-item" data-target="portfolio">
+                <i data-lucide="pie-chart"></i>
+                <span>Portfolio</span>
+            </button>
+            <button class="menu-item" data-target="stocks">
+                <i data-lucide="trending-up-icon" data-lucide-name="trending-up"></i>
+                <span>Stock Insights</span>
+            </button>
+            <button class="menu-item" data-target="learn">
+                <i data-lucide="book-open"></i>
+                <span>Learn</span>
+            </button>
+            <button class="menu-item" data-target="risk">
+                <i data-lucide="shield-alert"></i>
+                <span>Risk Assessment</span>
+            </button>
+        </nav>
+
+        <div class="sidebar-footer">
+            <button id="logout-btn" class="menu-item">
+                <i data-lucide="log-out"></i>
+                <span>Logout</span>
+            </button>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+        
+        <!-- 1. OVERVIEW PANEL -->
+        <section id="overview" class="tab-pane active">
+            <div class="flex flex-wrap justify-between items-center mb-10 gap-6" style="margin-top: 10px;">
+                <div>
+                    <h1 class="mb-2" style="font-size: 2.8rem; font-weight: 700; letter-spacing: -1.2px;">Market <span class="text-primary" style="font-style: italic; font-weight: 400;">Overview</span></h1>
+                    <p class="text-muted" style="font-size: 1rem; max-width: 600px;">Live market intelligence and real-time data powered by Yahoo Finance & FinGuide AI.</p>
+                </div>
+                <div class="flex gap-4">
+                    <div class="status-badge"><span class="dot"></span> FinGuide AI</div>
+                    <div class="status-badge"><span class="dot"></span> Stock Data</div>
+                    <div class="status-badge"><span class="dot"></span> News Feed</div>
+                </div>
+            </div>
+
+            <!-- Live Watchlist -->
+            <div class="mb-10">
+                <p class="text-xs text-muted mb-4" style="text-transform: uppercase; letter-spacing: 2px; font-weight: 700;">Live Watchlist <span style="opacity: 0.5; text-transform: none; margin-left: 10px; font-weight: 400; letter-spacing: normal;">— free 25 calls/day</span></p>
+                <div id="watchlist-container" class="flex gap-4 overflow-x-auto pb-6" style="scrollbar-width: none; -ms-overflow-style: none; padding-left: 2px;">
+                    <!-- Live Stock Cards inserted dynamically -->
+                    <div class="text-muted">Loading live watchlists...</div>
+                </div>
+            </div>
+
+            <!-- Currency Rates -->
+            <div class="mb-16">
+                <p class="text-xs text-muted mb-4" style="text-transform: uppercase; letter-spacing: 2px; font-weight: 700;">Currency Rates VS USD</p>
+                <div id="currencies-container" class="flex gap-3 overflow-x-auto pb-4" style="scrollbar-width: none; padding-left: 2px;">
+                    <!-- Live currency cards inserted dynamically -->
+                    <div class="text-muted">Loading currency exchanges...</div>
+                </div>
+            </div>
+
+            <!-- 2-Column Layout -->
+            <div class="overview-grid mb-16">
+                <!-- Left Column -->
+                <div class="flex flex-col gap-10">
+                    <!-- AI Briefing Card -->
+                    <div class="glass-panel" style="position: relative; padding: 32px;">
+                        <button id="refresh-briefing-btn" class="btn btn-secondary" style="position: absolute; top: 24px; right: 24px; padding: 8px; border-radius: 50%; width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; background: transparent; border: 1px solid var(--border-glass); cursor: pointer;">
+                            <i data-lucide="refresh-cw" style="width: 16px; height: 16px; color: var(--text-main);"></i>
+                        </button>
+                        <div class="flex items-center gap-3 mb-6">
+                            <span class="dot" style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: #f59e0b; box-shadow: 0 0 10px #f59e0b;"></span>
+                            <h3 style="margin: 0; font-size: 1.4rem; font-weight: 600;">FinGuide AI Briefing</h3>
+                        </div>
+                        <p id="ai-briefing-text" class="mb-6 text-muted" style="line-height: 1.6; font-size: 1.05rem;">
+                            FinGuide AI is currently analyzing global market conditions. Please wait a moment while we fetch the latest data...
+                        </p>
+                    </div>
+
+                    <!-- Quick Research Topics -->
+                    <div>
+                        <p class="text-xs text-muted mb-4" style="text-transform: uppercase; letter-spacing: 2px; font-weight: 700;">Quick Research Topics</p>
+                        <div class="grid gap-4" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px;">
+                            <div class="profile-option" data-topic="ESG Investing">
+                                <span class="font-semibold">ESG Investing</span>
+                                <i data-lucide="arrow-right" class="text-muted" style="width: 16px; height: 16px;"></i>
+                            </div>
+                            <div class="profile-option" data-topic="Dividend Stocks">
+                                <span class="font-semibold">Dividend Stocks</span>
+                                <i data-lucide="arrow-right" class="text-muted" style="width: 16px; height: 16px;"></i>
+                            </div>
+                            <div class="profile-option" data-topic="Index Fund Strategy">
+                                <span class="font-semibold">Index Fund Strategy</span>
+                                <i data-lucide="arrow-right" class="text-muted" style="width: 16px; height: 16px;"></i>
+                            </div>
+                            <div class="profile-option" data-topic="Inflation Hedging">
+                                <span class="font-semibold">Inflation Hedging</span>
+                                <i data-lucide="arrow-right" class="text-muted" style="width: 16px; height: 16px;"></i>
+                            </div>
+                            <div class="profile-option" data-topic="Global Diversification">
+                                <span class="font-semibold">Global Diversification</span>
+                                <i data-lucide="arrow-right" class="text-muted" style="width: 16px; height: 16px;"></i>
+                            </div>
+                            <div class="profile-option" data-topic="REITs Explained">
+                                <span class="font-semibold">REITs Explained</span>
+                                <i data-lucide="arrow-right" class="text-muted" style="width: 16px; height: 16px;"></i>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Column (News) -->
+                <div class="glass-panel" style="padding: 32px; position: relative;">
+                    <div class="flex items-center gap-3 mb-6">
+                        <i data-lucide="newspaper" class="text-primary" style="width: 24px; height: 24px;"></i>
+                        <h3 style="margin: 0; font-size: 1.4rem; font-weight: 600;">Financial News</h3>
+                        <button id="refresh-news-btn" class="ml-auto" style="background: none; border: none; cursor: pointer; padding: 4px; display: flex; align-items: center;">
+                            <i data-lucide="refresh-cw" style="width: 18px; height: 18px; color: var(--text-muted);"></i>
+                        </button>
+                    </div>
+                    
+                    <div id="news-container" class="flex flex-col gap-3">
+                        <div class="text-muted text-center py-10">Fetching news feeds...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom CTA -->
+            <div class="glass-panel text-center flex flex-col items-center gap-6" style="padding: 60px 40px; border-radius: 24px; background: linear-gradient(135deg, var(--bg-card), rgba(59, 130, 246, 0.05)); border: 1px solid rgba(59, 130, 246, 0.15); margin-top: 40px;">
+                <h2 style="font-size: 2.2rem; margin: 0; font-weight: 800; letter-spacing: -0.5px;">Ready to go deeper?</h2>
+                <p class="text-muted max-w-2xl" style="font-size: 1.1rem; line-height: 1.6;">
+                    Chat with our AI, build your portfolio, or study investing concepts — all free. Our platform provides the tools you need to master your financial future.
+                </p>
+                <div class="flex flex-wrap justify-center gap-4 mt-2">
+                    <button id="cta-chat-btn" class="btn btn-primary" style="background: #f59e0b; color: #000; border-color: #f59e0b; padding: 14px 32px; font-size: 1rem; font-weight: 700; width: auto;">Chat with AI &rarr;</button>
+                    <button id="cta-portfolio-btn" class="btn btn-secondary" style="padding: 14px 32px; font-size: 1rem; width: auto; background: transparent; border: 1px solid var(--border-glass);">Build Portfolio</button>
+                    <button id="cta-learn-btn" class="btn btn-secondary" style="padding: 14px 32px; font-size: 1rem; width: auto; background: transparent; border: 1px solid var(--border-glass);">Learn</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. PROFILE PANEL -->
+        <section id="profile" class="tab-pane">
+            <div class="flex flex-wrap justify-between items-center mb-16 gap-6" style="margin-top: 30px;">
+                <div>
+                    <h1 class="mb-4" style="font-size: 3.2rem; font-weight: 800; letter-spacing: -1.5px;">Your <span class="text-primary" style="font-style: italic; font-weight: 400;">Profile</span></h1>
+                    <p class="text-muted" style="font-size: 1.1rem; max-width: 600px; line-height: 1.6;">Set your details so FinGuide Assistant can personalise every response and investment suggestion for you.</p>
+                </div>
+                <div class="flex items-center gap-4">
+                    <span id="profile-message" class="text-accent font-semibold" style="display: none;"></span>
+                    <button id="save-profile-btn" class="btn btn-primary" style="padding: 16px 40px; font-size: 1.1rem; font-weight: 700; border-radius: 12px; background: #f59e0b; color: #000; border-color: #f59e0b; width: auto;">
+                        Save Changes
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid-2" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(400px, 1fr)); gap: 40px;">
+                <!-- Personal Details -->
+                <div class="glass-panel flex flex-col gap-6" style="padding: 32px;">
+                    <div class="flex items-center gap-3 mb-4">
+                        <i data-lucide="user" class="text-primary" style="width: 24px; height: 24px;"></i>
+                        <h3 style="margin: 0; font-size: 1.4rem;">Personal Details</h3>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="text-xs text-muted mb-2 block font-bold uppercase tracking-widest">Full Name</label>
+                        <input type="text" id="prof-name" class="form-control" placeholder="e.g. Rahul, Priya..." style="padding: 14px; font-size: 1rem;" />
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="text-xs text-muted mb-2 block font-bold uppercase tracking-widest">Age</label>
+                        <input type="number" id="prof-age" class="form-control" placeholder="e.g. 28" style="padding: 14px; font-size: 1rem;" />
+                    </div>
+
+                    <div>
+                        <label class="text-xs text-muted mb-4 block font-bold uppercase tracking-widest">Investing Experience</label>
+                        <div class="flex flex-wrap gap-3">
+                            <div class="profile-pill selected" data-exp="Beginner" style="flex: 1 1 auto; padding: 12px 20px; border-radius: 10px;">Beginner</div>
+                            <div class="profile-pill" data-exp="Intermediate" style="flex: 1 1 auto; padding: 12px 20px; border-radius: 10px;">Intermediate</div>
+                            <div class="profile-pill" data-exp="Advanced" style="flex: 1 1 auto; padding: 12px 20px; border-radius: 10px;">Advanced</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Risk Tolerance Selection -->
+                <div class="glass-panel flex flex-col gap-6" style="padding: 32px;">
+                    <div class="flex items-center gap-3 mb-4">
+                        <i data-lucide="shield" class="text-accent" style="width: 24px; height: 24px;"></i>
+                        <h3 style="margin: 0; font-size: 1.4rem;">Risk Tolerance</h3>
+                    </div>
+
+                    <div class="profile-option" data-risk="Low">
+                        <div style="flex: 1; padding-right: 10px;">
+                            <h4 class="mb-2" style="font-weight: 700;">Conservative</h4>
+                            <p class="text-sm text-muted" style="margin: 0;">Prioritise capital preservation. Accept lower returns for lower risk.</p>
+                        </div>
+                        <i data-lucide="check" class="text-accent check-icon" style="width: 20px; height: 20px; display: none;"></i>
+                    </div>
+
+                    <div class="profile-option selected" data-risk="Medium">
+                        <div style="flex: 1; padding-right: 10px;">
+                            <h4 class="mb-2" style="font-weight: 700;">Moderate</h4>
+                            <p class="text-sm text-muted" style="margin: 0;">Balance growth and stability. Accept medium volatility for reasonable returns.</p>
+                        </div>
+                        <i data-lucide="check" class="text-accent check-icon" style="width: 20px; height: 20px; display: block;"></i>
+                    </div>
+
+                    <div class="profile-option" data-risk="High">
+                        <div style="flex: 1; padding-right: 10px;">
+                            <h4 class="mb-2" style="font-weight: 700;">Aggressive</h4>
+                            <p class="text-sm text-muted" style="margin: 0;">Maximise long-term growth. Accept high volatility for maximum potential returns.</p>
+                        </div>
+                        <i data-lucide="check" class="text-accent check-icon" style="width: 20px; height: 20px; display: none;"></i>
+                    </div>
+                </div>
+
+                <!-- Investment Goals Checkbox -->
+                <div class="glass-panel flex flex-col gap-6" style="padding: 32px;">
+                    <div class="flex items-center gap-3 mb-4">
+                        <i data-lucide="target" class="text-primary" style="width: 24px; height: 24px;"></i>
+                        <h3 style="margin: 0; font-size: 1.4rem;">Investment Goals</h3>
+                    </div>
+                    <div class="flex flex-wrap gap-3" id="goals-container">
+                        <div class="profile-pill" data-goal="Emergency fund" style="flex: 1 1 auto; min-width: 130px; padding: 12px 16px; border-radius: 10px;">Emergency fund</div>
+                        <div class="profile-pill" data-goal="Home purchase" style="flex: 1 1 auto; min-width: 130px; padding: 12px 16px; border-radius: 10px;">Home purchase</div>
+                        <div class="profile-pill" data-goal="Retirement" style="flex: 1 1 auto; min-width: 130px; padding: 12px 16px; border-radius: 10px;">Retirement</div>
+                        <div class="profile-pill" data-goal="Children's education" style="flex: 1 1 auto; min-width: 130px; padding: 12px 16px; border-radius: 10px;">Children's education</div>
+                        <div class="profile-pill" data-goal="Long-term wealth building" style="flex: 1 1 auto; min-width: 130px; padding: 12px 16px; border-radius: 10px;">Long-term wealth building</div>
+                        <div class="profile-pill" data-goal="Passive income" style="flex: 1 1 auto; min-width: 130px; padding: 12px 16px; border-radius: 10px;">Passive income</div>
+                    </div>
+                </div>
+
+                <!-- Investment Horizon Selection -->
+                <div class="glass-panel flex flex-col gap-6" style="padding: 32px;">
+                    <div class="flex items-center gap-3 mb-4">
+                        <i data-lucide="clock" class="text-accent" style="width: 24px; height: 24px;"></i>
+                        <h3 style="margin: 0; font-size: 1.4rem;">Investment Horizon</h3>
+                    </div>
+                    <div class="flex flex-wrap gap-3" id="horizons-container">
+                        <div class="profile-pill" data-horizon="< 1 year" style="flex: 1 1 auto; min-width: 100px; padding: 12px 16px; border-radius: 10px;">&lt; 1 year</div>
+                        <div class="profile-pill" data-horizon="1-3 years" style="flex: 1 1 auto; min-width: 100px; padding: 12px 16px; border-radius: 10px;">1-3 years</div>
+                        <div class="profile-pill" data-horizon="3-5 years" style="flex: 1 1 auto; min-width: 100px; padding: 12px 16px; border-radius: 10px;">3-5 years</div>
+                        <div class="profile-pill" data-horizon="5-10 years" style="flex: 1 1 auto; min-width: 100px; padding: 12px 16px; border-radius: 10px;">5-10 years</div>
+                        <div class="profile-pill" data-horizon="10-20 years" style="flex: 1 1 auto; min-width: 100px; padding: 12px 16px; border-radius: 10px;">10-20 years</div>
+                        <div class="profile-pill" data-horizon="20+ years" style="flex: 1 1 auto; min-width: 100px; padding: 12px 16px; border-radius: 10px;">20+ years</div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. PORTFOLIO PANEL -->
+        <section id="portfolio" class="tab-pane">
+            <div class="mb-6" style="margin-top: 10px;">
+                <h1 class="mb-2" style="font-size: 3rem; font-weight: 800; letter-spacing: -1.5px;">Portfolio <span class="text-primary" style="font-style: italic; font-weight: 400;">Tracker</span></h1>
+                <p class="text-muted" style="font-size: 1.1rem;">Build your portfolio &middot; Get AI analysis powered by FinGuide AI (free)</p>
+            </div>
+
+            <!-- Tabs (Holdings vs AI Analysis) -->
+            <div class="flex gap-4 mb-12">
+                <button id="port-tab-holdings-btn" class="btn btn-secondary active-pill-style" style="padding: 10px 24px; border-radius: 10px; width: auto; background: rgba(245, 158, 11, 0.1); border: 1px solid var(--accent); color: var(--accent);">
+                    Holdings
+                </button>
+                <button id="port-tab-analysis-btn" class="btn btn-secondary" style="padding: 10px 24px; border-radius: 10px; width: auto; background: transparent; border: 1px solid var(--border-glass);">
+                    AI Analysis
+                </button>
+            </div>
+
+            <div class="overview-grid" style="gap: 40px;">
+                
+                <!-- Left Content Area -->
+                <div class="flex flex-col gap-6">
+                    <div class="glass-panel" style="padding: 32px; min-height: 550px;">
+                        
+                        <!-- holdings sub-panel -->
+                        <div id="port-holdings-view">
+                            <div class="mb-8">
+                                <p class="text-xs text-muted mb-6 font-bold uppercase tracking-widest">Total Allocation</p>
+                                <div class="flex justify-between items-center mb-3">
+                                    <div id="allocation-bar" class="flex gap-1 w-full rounded-full overflow-hidden bg-white/5" style="height: 24px;">
+                                        <!-- progress segments updated dynamically -->
+                                    </div>
+                                    <span id="allocation-total-text" class="ml-5 text-xl font-bold text-accent whitespace-nowrap">0%</span>
+                                </div>
+                            </div>
+
+                            <!-- List Header -->
+                            <div class="flex items-center justify-between px-4 mb-4 text-xs font-bold text-muted uppercase tracking-widest">
+                                <span style="width: 200px;">Asset</span>
+                                <div class="flex items-center gap-12" style="padding-right: 40px;">
+                                    <span style="width: 80px; text-align: center;">Type</span>
+                                    <span style="width: 60px; text-align: center;">Alloc.</span>
+                                    <span style="width: 40px; text-align: center;">Action</span>
+                                </div>
+                            </div>
+
+                            <!-- Assets List -->
+                            <div id="assets-list-container" class="flex flex-col gap-4 mb-10">
+                                <!-- holdings generated dynamically -->
+                            </div>
+
+                            <!-- Add Asset Form -->
+                            <p class="text-xs text-muted mb-4 font-bold uppercase tracking-widest">Add New Asset</p>
+                            <div class="grid grid-cols-4 gap-4 p-6 rounded-2xl bg-white/5 border border-dashed border-white/10 mb-8" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px;">
+                                <input type="text" id="new-asset-ticker" class="form-control text-sm" placeholder="Ticker" style="background: transparent; padding: 10px;" />
+                                <input type="text" id="new-asset-name" class="form-control text-sm" placeholder="Name" style="background: transparent; padding: 10px;" />
+                                <input type="number" id="new-asset-percent" class="form-control text-sm" placeholder="%" style="background: transparent; padding: 10px;" />
+                                <div class="flex gap-2">
+                                    <select id="new-asset-type" class="form-control text-sm" style="background: transparent; padding: 10px; flex: 1;">
+                                        <option value="ETF">ETF</option>
+                                        <option value="Stock">Stock</option>
+                                        <option value="Bond">Bond</option>
+                                        <option value="Crypto">Crypto</option>
+                                    </select>
+                                    <button id="add-asset-btn" class="btn btn-primary" style="padding: 0 15px; border-radius: 8px; background: var(--accent); width: auto;">
+                                        <i data-lucide="plus" style="width: 18px; height: 18px; color: #000;"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <!-- Analyze Trigger -->
+                            <button id="analyze-portfolio-btn" class="btn btn-primary w-full mt-8" style="background: #f59e0b; color: #000; font-weight: 800; padding: 16px; border-radius: 12px; fontSize: 1rem;">
+                                &✦; Analyze Portfolio with AI
+                            </button>
+                        </div>
+
+                        <!-- AI analysis sub-panel -->
+                        <div id="port-analysis-view" class="hidden">
+                            <h3 class="mb-6 flex items-center gap-2 text-primary" style="font-size: 1.5rem;">
+                                <i data-lucide="brain" style="width: 24px; height: 24px;"></i>
+                                AI Portfolio Analysis
+                            </h3>
+                            <div id="portfolio-analysis-result" style="white-space: pre-wrap; line-height: 1.8; font-size: 1.05rem;">
+                                Click "Analyze Portfolio with AI" on the Holdings tab or click refresh to load diagnostics.
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+
+                <!-- Right: Visualization (Allocation Doughnut) -->
+                <div class="flex flex-col gap-6">
+                    <div class="glass-panel" style="padding: 32px;">
+                        <h3 class="mb-6" style="font-size: 1.4rem;">Allocation Chart</h3>
+                        <div style="height: 240px; width: 100%; position: relative; display: flex; align-items: center; justify-content: center;">
+                            <canvas id="portfolioChart" style="max-height: 240px; max-width: 240px;"></canvas>
+                        </div>
+                        <div id="portfolio-legend-container" class="mt-6 flex flex-col gap-2">
+                            <!-- dynamic legends -->
+                        </div>
+                    </div>
+
+                    <!-- Summary Card -->
+                    <div class="glass-panel" style="padding: 32px;">
+                        <h3 class="mb-6" style="font-size: 1.4rem;">Summary</h3>
+                        <div class="flex flex-col gap-4">
+                            <div class="flex justify-between items-center p-3 rounded-lg bg-white/5">
+                                <span class="text-muted text-sm">Holdings Count</span>
+                                <span id="summary-holdings-count" class="font-bold">0</span>
+                            </div>
+                            <div class="flex justify-between items-center p-3 rounded-lg bg-white/5">
+                                <span class="text-muted text-sm">Diversification Rating</span>
+                                <span id="summary-rating" class="font-bold text-accent">Calculating...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 4. STOCK INSIGHTS PANEL (Historical Data Analysis) -->
+        <section id="stocks" class="tab-pane">
+            <div class="flex justify-between items-center mb-8 gap-4 flex-wrap" style="margin-top: 10px;">
+                <div>
+                    <h1 class="mb-2" style="font-size: 2.5rem; font-weight: 800; letter-spacing: -1px;">Stock <span class="text-primary" style="font-style: italic; font-weight: 400;">Insights</span></h1>
+                    <p class="text-muted">Analyze 1-year historical stock charts, trend predictions, volatility levels, and custom recommendations.</p>
+                </div>
+                <form id="stock-search-form" class="flex gap-2">
+                    <input type="text" id="stock-search-input" class="form-control" placeholder="Enter Ticker (e.g. AAPL, MSFT)" style="width: 200px; padding: 10px 14px;" required />
+                    <button type="submit" class="btn btn-primary" style="width: auto; padding: 0 20px;">Analyze</button>
+                </form>
+            </div>
+
+            <div id="stock-loader" class="text-center py-10 text-muted hidden">
+                <i data-lucide="refresh-cw" class="animate-spin" style="width: 32px; height: 32px; color: var(--primary); margin: 0 auto 10px auto; display: block;"></i>
+                <p>Analyzing stock historical data...</p>
+            </div>
+
+            <div id="stock-results-view">
+                <!-- Trend & Risk cards -->
+                <div class="grid-2 mb-8" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px;">
+                    <div class="glass-panel" style="padding: 24px;">
+                        <h3 class="text-muted text-xs mb-3 font-bold uppercase tracking-wider">AI Trend Prediction</h3>
+                        <div class="flex items-center gap-3">
+                            <i id="trend-icon" data-lucide="trending-up" class="text-accent" style="width: 40px; height: 40px;"></i>
+                            <div>
+                                <h4 id="trend-level-text" style="font-size: 1.5rem; margin: 0;" class="text-accent">Upward Trend</h4>
+                                <p id="trend-slope-text" class="text-muted text-sm" style="margin: 4px 0 0 0;">Slope: 0.12</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="glass-panel" style="padding: 24px;">
+                        <h3 class="text-muted text-xs mb-3 font-bold uppercase tracking-wider">Risk Level (Volatility)</h3>
+                        <div class="flex items-center gap-3">
+                            <i data-lucide="activity" class="text-primary" style="width: 40px; height: 40px;"></i>
+                            <div>
+                                <h4 id="risk-level-text" style="font-size: 1.5rem; margin: 0;">Medium Risk</h4>
+                                <p id="risk-vol-text" class="text-muted text-sm" style="margin: 4px 0 0 0;">Volatility: 18.5%</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Performance Chart -->
+                <div class="glass-panel mb-12" style="padding: 32px;">
+                    <h3 id="stock-chart-title" class="mb-6">AAPL - 1 Year Price Performance</h3>
+                    <div style="height: 350px; width: 100%; position: relative;">
+                        <canvas id="stockHistoryChart" style="height: 350px; width: 100%;"></canvas>
+                    </div>
+                </div>
+
+                <!-- Recommendations -->
+                <h3 class="mb-6" style="font-size: 1.4rem; letter-spacing: -0.5px;">Beginner Friendly Recommendations For You</h3>
+                <div id="recs-grid-container" class="grid gap-4" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px;">
+                    <!-- recommendations injected dynamically -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 5. LEARN & GAMIFIED LITERACY PANEL -->
+        <section id="learn" class="tab-pane">
+            <div class="mb-6" style="margin-top: 10px;">
+                <h1 class="mb-2" style="font-size: 2.5rem; font-weight: 800; letter-spacing: -1px;">Learn & <span class="text-accent" style="font-style: italic; font-weight: 500;">Earn</span></h1>
+                <p class="text-muted">Master investing concepts or play the Quiz Arena to earn XP points and level up your financial literacy ranking.</p>
+            </div>
+
+            <!-- Subsection navigation tabs -->
+            <div class="flex gap-4 mb-10" style="border-bottom: 1px solid var(--border-glass); padding-bottom: 1px;">
+                <button id="learn-tab-dict-btn" class="tab-pill active" style="border-radius: 0; border: none; border-bottom: 2px solid var(--accent); padding: 12px 24px; background: transparent;">
+                    Concept Dictionary
+                </button>
+                <button id="learn-tab-quiz-btn" class="tab-pill" style="border-radius: 0; border: none; padding: 12px 24px; background: transparent;">
+                    Financial IQ Arena 🏆
+                </button>
+            </div>
+
+            <!-- SUB-PANEL A: Concept Dictionary -->
+            <div id="learn-dict-panel" class="flex" style="gap: 50px; display: flex;">
+                <!-- Left Topics list -->
+                <div style="width: 280px; flex-shrink: 0; display: flex; flex-direction: column; gap: 24px;">
+                    <!-- Level selection pill header -->
+                    <div class="flex gap-1 glass-panel" style="padding: 4px; border-radius: 12px; width: fit-content;">
+                        <button class="level-pill-btn" data-level="Beginner" style="padding: 6px 14px; border-radius: 8px; border: none; cursor: pointer; font-size: 0.85rem; font-weight: 600; background: rgba(245, 158, 11, 0.1); color: var(--accent);">Beginner</button>
+                        <button class="level-pill-btn" data-level="Intermediate" style="padding: 6px 14px; border-radius: 8px; border: none; cursor: pointer; font-size: 0.85rem; font-weight: 400; background: transparent; color: var(--text-muted);">Intermediate</button>
+                        <button class="level-pill-btn" data-level="Advanced" style="padding: 6px 14px; border-radius: 8px; border: none; cursor: pointer; font-size: 0.85rem; font-weight: 400; background: transparent; color: var(--text-muted);">Advanced</button>
+                    </div>
+
+                    <!-- Search Box -->
+                    <div class="glass-panel flex items-center" style="padding: 0 16px; border-radius: 12px; display: flex; align-items: center;">
+                        <i data-lucide="search" class="text-muted" style="width: 18px; height: 18px;"></i>
+                        <input type="text" id="topic-search-input" placeholder="Search topics..." style="flex: 1; background: transparent; border: none; padding: 14px 0 14px 12px; color: var(--text-main); outline: none; font-size: 0.95rem;" />
+                    </div>
+
+                    <!-- Concepts directory -->
+                    <div id="topics-list-container" class="flex flex-col gap-6 overflow-y-auto" style="max-height: 400px; padding-right: 8px;">
+                        <!-- topics filled dynamically based on levels -->
+                    </div>
+
+                    <!-- Custom Explanation request box -->
+                    <div class="glass-panel" style="border-radius: 16px; padding: 16px;">
+                        <h4 class="text-muted" style="font-size: 0.75rem; margin-bottom: 12px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;">Ask about any concept</h4>
+                        <div class="flex gap-2">
+                            <input type="text" id="custom-topic-input" placeholder="e.g. Repo rate, SIP" style="flex: 1; background: transparent; border: 1px solid var(--border-glass); border-radius: 8px; padding: 10px 12px; color: var(--text-main); outline: none; font-size: 0.9rem; min-width: 0;" />
+                            <button id="ask-custom-topic-btn" style="background: #f59e0b; color: #000; border: none; border-radius: 8px; padding: 0 16px; font-weight: 600; cursor: pointer; font-size: 0.9rem;">Learn</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Concept Detail card -->
+                <div class="glass-panel" style="flex: 1; border-radius: 24px; padding: 50px; display: flex; flex-direction: column; min-height: 450px;">
+                    <div id="concept-empty-state" class="m-auto flex flex-col items-center justify-center text-center" style="max-width: 450px;">
+                        <div style="width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--border-glass); display: flex; align-items: center; justify-content: center; margin-bottom: 24px;">
+                            <div style="width: 16px; height: 16px; border-radius: 50%; background: var(--border-glass);"></div>
+                        </div>
+                        <h2 style="font-size: 1.8rem; font-weight: 700; margin-bottom: 16px;">Pick a topic to start</h2>
+                        <p class="text-muted" style="font-size: 0.95rem; line-height: 1.6;">
+                            Choose any concept from the left list, or enter your own custom term.<br/>
+                            FinGuide AI will explain it at your preferred difficulty level.
+                        </p>
+                    </div>
+
+                    <div id="concept-detail-view" class="hidden h-full flex flex-col" style="display: none;">
+                        <div class="flex items-center justify-between pb-6 mb-6" style="border-bottom: 1px solid var(--border-glass);">
+                            <div>
+                                <h2 id="active-concept-title" style="font-size: 1.8rem; font-weight: 700; margin: 0 0 4px 0;">Inflation Basics</h2>
+                                <p id="active-concept-subtitle" class="text-muted" style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; font-weight: 600; margin: 0;">Beginner Explanation</p>
+                            </div>
+                            <i data-lucide="brain" style="width: 32px; height: 32px; color: #10b981; opacity: 0.8;"></i>
+                        </div>
+                        <div id="concept-explanation-loader" class="text-center py-20 text-muted hidden">
+                            <i data-lucide="refresh-cw" class="animate-spin" style="width: 32px; height: 32px; color: var(--accent); margin: 0 auto 10px auto; display: block;"></i>
+                            <p>Querying FinGuide AI tutor...</p>
+                        </div>
+                        <div id="concept-explanation-text" style="line-height: 1.8; font-size: 1.05rem; white-space: pre-wrap;">
+                            <!-- content injected dynamically -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SUB-PANEL B: Gamified Literacy (Quiz Arena) -->
+            <div id="learn-quiz-panel" class="glass-panel quiz-container hidden" style="display: none;">
+                <div class="quiz-header">
+                    <div>
+                        <h2 style="font-size: 1.6rem; font-weight: 700; margin: 0 0 6px 0;">Financial IQ Arena</h2>
+                        <p class="text-muted" style="margin: 0; font-size: 0.95rem;">Test your financial wisdom, earn experience points (XP), and level up your investor rank!</p>
+                    </div>
+                    
+                    <!-- Circular XP Progress Loader -->
+                    <div class="flex items-center gap-4">
+                        <div class="text-right">
+                            <div id="quiz-badge-rank" class="badge-display">Novice Investor 🌟</div>
+                            <span class="text-xs text-muted">PERSISTENT SCORE TRACKING</span>
+                        </div>
+                        <div class="xp-circle-container">
+                            <svg width="100" height="100">
+                                <circle class="xp-circle-bg" cx="50" cy="50" r="40" />
+                                <circle id="xp-svg-progress" class="xp-circle-progress" cx="50" cy="50" r="40" stroke-dasharray="251.2" stroke-dashoffset="251.2" />
+                            </svg>
+                            <div class="xp-text">
+                                <div id="quiz-xp-count" style="font-size: 1rem;">0 XP</div>
+                                <div id="quiz-xp-next" style="font-size: 0.65rem; color: var(--text-muted);">next: 200</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Level Up Glow card -->
+                <div id="level-up-card" class="glass-panel glow-alert p-4 text-center hidden" style="border-radius: 12px; margin-bottom: 10px;">
+                    <h3 class="text-accent" style="margin: 0 0 4px 0;"><i data-lucide="sparkles" style="width: 20px; height: 20px; color: var(--accent); vertical-align: middle;"></i> RANK UPGRADE! <i data-lucide="sparkles" style="width: 20px; height: 20px; color: var(--accent); vertical-align: middle;"></i></h3>
+                    <p style="margin: 0; font-size: 0.95rem; font-weight: 500;" id="level-up-text">Congratulations, your investor ranking has increased!</p>
+                </div>
+
+                <!-- Active Question area -->
+                <div id="quiz-arena-view">
+                    <div class="quiz-card mb-4">
+                        <div class="flex justify-between items-center mb-6 text-sm text-muted">
+                            <span id="quiz-question-number">Question 1 of 5</span>
+                            <span class="text-accent font-bold" id="quiz-streak-count">+100 XP base reward</span>
+                        </div>
+                        <h3 id="quiz-question-text" style="font-size: 1.3rem; line-height: 1.5; margin-bottom: 24px;">Question text goes here?</h3>
+                        
+                        <div id="quiz-options-container" class="flex flex-col gap-3">
+                            <!-- options added dynamically -->
+                        </div>
+                    </div>
+
+                    <!-- Explanatory correction box (hidden until select) -->
+                    <div id="quiz-feedback-box" class="glass-panel p-4 hidden" style="border-radius: 12px;">
+                        <h4 id="quiz-feedback-status" class="mb-2" style="font-size: 1rem;">Correct!</h4>
+                        <p id="quiz-feedback-explanation" class="text-muted text-sm" style="margin: 0; line-height: 1.5;">Concept details...</p>
+                        <div class="flex justify-end mt-4">
+                            <button id="quiz-next-question-btn" class="btn btn-primary" style="width: auto; padding: 10px 24px;">Next Question &rarr;</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quiz complete panel -->
+                <div id="quiz-complete-view" class="text-center py-12 hidden">
+                    <i data-lucide="trophy" style="width: 60px; height: 60px; color: var(--accent); margin: 0 auto 20px auto; display: block;"></i>
+                    <h2 class="mb-2">Quiz Completed!</h2>
+                    <p class="text-muted mb-6" id="quiz-score-summary">You answered 3 out of 3 questions correctly and earned 300 XP.</p>
+                    <button id="quiz-replay-btn" class="btn btn-primary" style="width: auto; padding: 12px 30px; background: var(--accent); color: #000; font-weight: 700;">Challenge Again 🏆</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 6. RISK ASSESSMENT QUESTIONNAIRE -->
+        <section id="risk" class="tab-pane">
+            <div id="risk-intro-view" class="text-center py-10" style="max-width: 600px; margin: 0 auto;">
+                <i data-lucide="shield-alert" class="text-accent" style="width: 64px; height: 64px; margin: 0 auto 20px auto; display: block;"></i>
+                <h1 class="mb-4" style="font-size: 2.8rem; font-weight: 800; letter-spacing: -1px;">Risk Profiler</h1>
+                <p class="text-muted mb-8" style="font-size: 1.1rem; line-height: 1.6;">Our risk assessment questionnaire helps evaluate your risk tolerance and goal structures. This determines your asset allocation and stock suggestions.</p>
+                <button id="start-risk-btn" class="btn btn-primary" style="padding: 16px 40px; font-size: 1.1rem; width: auto;">Start Assessment</button>
+            </div>
+
+            <!-- Survey card -->
+            <div id="risk-survey-view" class="survey-card glass-panel hidden" style="display: none; max-width: 700px; margin: 0 auto; padding: 40px;">
+                <div class="w-full flex justify-between text-sm text-muted mb-4" style="display: flex; justify-content: space-between;">
+                    <span id="risk-question-indicator">Question 1 of 3</span>
+                    <span>FinGuide Risk Profiler</span>
+                </div>
+                
+                <div class="w-full">
+                    <h2 id="risk-question-title" class="mb-6" style="line-height: 1.4; font-size: 1.6rem;">Question text goes here?</h2>
+                    
+                    <div id="risk-options-container" class="flex flex-col gap-3">
+                        <!-- options injected dynamically -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Result panel -->
+            <div id="risk-result-view" class="flex flex-col items-center justify-center text-center py-10 hidden" style="display: none; max-width: 500px; margin: 0 auto;">
+                <h2 class="mb-2" style="font-size: 1.8rem; font-weight: 700;">Assessment Complete!</h2>
+                <p class="text-muted mb-4">Based on your answers, your risk profile is classified as:</p>
+                <h1 id="risk-result-rating-text" style="font-size: 4rem; margin: 0 0 20px 0;" class="text-accent">Medium Risk</h1>
+                <p id="risk-result-desc-text" class="text-muted mb-8" style="line-height: 1.6; font-size: 1.05rem;">
+                    A balanced portfolio of 60% stocks (ETFs) and 40% bonds is ideal for you.
+                </p>
+                <button id="risk-finish-btn" class="btn btn-primary" style="padding: 14px 32px; font-size: 1rem; width: auto;">Go to Dashboard</button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Floating Chatbot Widget (Present on Dashboard) -->
+    <button id="chatbot-trigger-btn" class="chatbot-trigger">
+        <i data-lucide="message-circle" style="width: 28px; height: 28px;"></i>
+    </button>
+
+    <div id="chatbot-panel-widget" class="glass-panel chatbot-panel">
+        <div class="chatbot-header">
+            <h3 class="text-primary" style="margin: 0; font-size: 1.15rem; display: flex; align-items: center; gap: 8px;">
+                <i data-lucide="message-square" style="width: 20px; height: 20px;"></i>
+                FinGuide Advisor
+            </h3>
+            <button id="close-chatbot-btn" style="background: none; border: none; color: var(--text-muted); cursor: pointer; display: flex; align-items: center; padding: 4px;">
+                <i data-lucide="x" style="width: 20px; height: 20px;"></i>
+            </button>
+        </div>
+        
+        <div id="chatbot-messages-box" class="chatbot-messages">
+            <div class="message message-bot align-self-start">
+                Hi! I'm your FinGuide Assistant. Ask me any financial or investing question!
+            </div>
+        </div>
+        
+        <form id="chatbot-input-form" class="chatbot-input-area">
+            <input type="text" id="chatbot-user-input" class="chat-input" placeholder="Ask something..." required autocomplete="off" />
+            <button type="submit" class="btn btn-primary" style="padding: 10px 14px; width: auto; border-radius: 8px; background: var(--primary);">
+                <i data-lucide="send" style="width: 16px; height: 16px;"></i>
+            </button>
+        </form>
+    </div>
+
+    <!-- Lucide script and Client App script -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="/static/app.js"></script>
+</body>
+</html>

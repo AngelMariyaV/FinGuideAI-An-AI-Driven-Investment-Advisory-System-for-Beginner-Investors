@@ -1,0 +1,15 @@
+# InvestIQ Run Commands
+
+## Backend
+1. Open a terminal and navigate to the backend directory:
+   cd f:\InvestIQ\backend
+
+2. Run the Flask application:
+   .\venv\Scripts\python app.py
+
+## Frontend
+1. Open another terminal and navigate to the frontend directory:
+   cd f:\InvestIQ\frontend
+
+2. Start the development server:
+   npm run dev

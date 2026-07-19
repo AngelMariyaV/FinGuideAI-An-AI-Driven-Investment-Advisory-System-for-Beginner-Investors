@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinGuide - Book Your Financial Future Easily</title>
+    <link rel="stylesheet" href="/static/style.css">
+    <link rel="icon" type="image/png" href="https://cdn-icons-png.flaticon.com/512/2921/2921226.png">
+    <style>
+        /* Hero Section Gradient Overlay */
+        .hero-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 120px 20px 80px 20px;
+            background: radial-gradient(circle at 50% 30%, rgba(59, 130, 246, 0.08) 0%, transparent 60%);
+            min-height: 70vh;
+        }
+
+        .hero-title {
+            font-size: 3.5rem;
+            max-width: 800px;
+            line-height: 1.2;
+            letter-spacing: -2px;
+            margin-bottom: 24px;
+            background: linear-gradient(135deg, var(--text-main) 30%, var(--primary) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero-subtitle {
+            font-size: 1.25rem;
+            color: var(--text-muted);
+            max-width: 600px;
+            line-height: 1.6;
+            margin-bottom: 40px;
+        }
+
+        /* Nav Header styles matching React */
+        .saas-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 20px 40px;
+            backdrop-filter: blur(10px);
+            background: rgba(255, 255, 255, 0.02);
+            border-bottom: 1px solid var(--border-glass);
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            z-index: 100;
+        }
+
+        .saas-nav-links {
+            display: flex;
+            gap: 32px;
+        }
+
+        .saas-nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s;
+            font-size: 0.95rem;
+        }
+
+        .saas-nav-links a:hover {
+            color: var(--text-main);
+        }
+
+        /* Flex Layout Utilities */
+        .flex { display: flex; }
+        .gap-3 { gap: 12px; }
+        .gap-4 { gap: 16px; }
+        .items-center { align-items: center; }
+        .justify-center { justify-content: center; }
+
+        /* Feature Section */
+        .feature-section {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 80px 80px;
+            gap: 60px;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .feature-section.alternate {
+            flex-direction: row-reverse;
+        }
+
+        .feature-content {
+            flex: 1;
+        }
+
+        .feature-content h2 {
+            font-size: 2.2rem;
+            margin-bottom: 20px;
+            letter-spacing: -0.5px;
+        }
+
+        .feature-content p {
+            color: var(--text-muted);
+            line-height: 1.7;
+            font-size: 1.05rem;
+            margin-bottom: 30px;
+        }
+
+        .feature-image-placeholder {
+            flex: 1;
+            height: 300px;
+            border-radius: 24px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-glass);
+            box-shadow: var(--shadow-card);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .feature-image-placeholder::before {
+            content: '';
+            position: absolute;
+            width: 150px;
+            height: 150px;
+            border-radius: 50%;
+            background: var(--primary);
+            filter: blur(80px);
+            opacity: 0.15;
+            top: 20%;
+            left: 20%;
+        }
+
+        /* Testimonials Section */
+        .testimonials-section {
+            padding: 100px 40px;
+            max-width: 1200px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .testimonials-section h2 {
+            font-size: 2.5rem;
+            margin-bottom: 48px;
+            letter-spacing: -1px;
+        }
+
+        .testimonials-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+
+        .testimonial-card {
+            padding: 40px;
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 250px;
+        }
+
+        .testimonial-card p {
+            font-style: italic;
+            color: var(--text-main);
+            line-height: 1.6;
+            margin-bottom: 24px;
+        }
+
+        .testimonial-card h4 {
+            font-weight: 700;
+        }
+
+        /* Footer */
+        .saas-footer {
+            background: rgba(0, 0, 0, 0.03);
+            border-top: 1px solid var(--border-glass);
+            padding: 80px 40px 40px 40px;
+            margin-top: 100px;
+        }
+
+        .footer-grid {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 40px;
+            margin-bottom: 60px;
+        }
+
+        .footer-column h4 {
+            font-size: 1rem;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--text-main);
+        }
+
+        .footer-column ul {
+            list-style: none;
+        }
+
+        .footer-column ul li {
+            margin-bottom: 12px;
+        }
+
+        .footer-column ul li a, .footer-column ul li {
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 0.9rem;
+            transition: color 0.2s;
+        }
+
+        .footer-column ul li a:hover {
+            color: var(--text-main);
+        }
+
+        .footer-bottom {
+            max-width: 1200px;
+            margin: 0 auto;
+            border-top: 1px solid var(--border-glass);
+            padding-top: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: var(--text-muted);
+            font-size: 0.85rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .saas-header { padding: 15px 20px; }
+            .saas-nav-links { display: none; }
+            .feature-section {
+                flex-direction: column !important;
+                padding: 40px 20px;
+            }
+            .hero-title { font-size: 2.2rem; }
+            .testimonials-section { padding: 60px 20px; }
+        }
+    </style>
+</head>
+<body data-theme="dark">
+    <!-- Header -->
+    <header class="saas-header">
+        <a href="/" class="brand-text" style="text-decoration: none;">
+            <i data-lucide="trending-up"></i>
+            FinGuide
+        </a>
+        <nav class="saas-nav-links">
+            <a href="#features">Features</a>
+            <a href="#testimonials">Testimonials</a>
+            <a href="#security">Security</a>
+        </nav>
+        <div class="flex gap-3 items-center">
+            <a href="/login" class="btn btn-primary" style="padding: 10px 20px; font-size: 0.9rem; width: auto; background: transparent; border: 1px solid var(--border-glass); color: var(--text-main);">Login</a>
+            <a href="/register" class="btn btn-primary" style="padding: 10px 20px; font-size: 0.9rem; width: auto;">Get Started</a>
+        </div>
+    </header>
+
+    <!-- Hero Section -->
+    <section class="hero-section">
+        <h1 class="hero-title">Book Your Financial Future Easily</h1>
+        <p class="hero-subtitle">
+            FinGuide enables beginners to search for top stocks, analyze AI-driven market trends, and secure their financial portfolio—all in one place.
+        </p>
+        <div class="flex gap-4">
+            <a href="/register" class="btn btn-primary" style="padding: 16px 32px; font-size: 1.1rem; width: auto;">Start Free Trial</a>
+            <a href="/login" class="btn btn-primary" style="padding: 16px 32px; font-size: 1.1rem; width: auto; background: transparent; border: 1px solid var(--border-glass); color: var(--text-main);">Login to Dashboard</a>
+        </div>
+    </section>
+
+    <!-- Features -->
+    <section id="features">
+        <!-- Feature 1 -->
+        <div class="feature-section">
+            <div class="feature-content">
+                <h2>Consult with AI Online</h2>
+                <p>
+                    Whether it is a second opinion on a stock or a follow-up question on basic finance, why risk guessing when you can consult our AI assistant online instantly?
+                </p>
+                <a href="/register" class="btn btn-primary" style="width: auto; background: transparent; border: 1px solid var(--border-glass); color: var(--text-main);">Try FinGuide Assistant</a>
+            </div>
+            <div class="feature-image-placeholder">
+                <div class="text-center">
+                    <i data-lucide="brain-circuit" style="width: 60px; height: 60px; color: var(--primary); margin: 0 auto 16px auto;"></i>
+                    <h3 style="color: var(--text-muted); font-size: 1.1rem; font-weight: 500;">AI Chatbot Integration</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- Feature 2 -->
+        <div class="feature-section alternate">
+            <div class="feature-content">
+                <h2>Manage Your Financial Records</h2>
+                <p>
+                    All your financial goals, risk assessments, and portfolio predictions are securely kept in your account. Just login to our dashboard, and all records will be in one organized place.
+                </p>
+                <a href="/register" class="btn btn-primary" style="width: auto; background: transparent; border: 1px solid var(--border-glass); color: var(--text-main);">Go to Dashboard</a>
+            </div>
+            <div class="feature-image-placeholder">
+                <div class="text-center">
+                    <i data-lucide="database" style="width: 60px; height: 60px; color: var(--accent); margin: 0 auto 16px auto;"></i>
+                    <h3 style="color: var(--text-muted); font-size: 1.1rem; font-weight: 500;">Secure Data Management</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- Feature 3 -->
+        <div class="feature-section">
+            <div class="feature-content">
+                <h2>Download Our FinGuide App</h2>
+                <p>
+                    Track your stocks, book your financial milestones, and access your risk profile using our upcoming mobile app. Access anytime, anywhere.
+                </p>
+                <div class="flex gap-3" style="margin-top: 20px;">
+                    <button class="btn btn-primary" style="width: auto; opacity: 0.5; cursor: not-allowed;" disabled>Play Store</button>
+                    <button class="btn btn-primary" style="width: auto; opacity: 0.5; cursor: not-allowed; background: transparent; border: 1px solid var(--border-glass);" disabled>App Store</button>
+                </div>
+            </div>
+            <div class="feature-image-placeholder">
+                <div class="text-center">
+                    <i data-lucide="smartphone" style="width: 60px; height: 60px; color: var(--primary); margin: 0 auto 16px auto;"></i>
+                    <h3 style="color: var(--text-muted); font-size: 1.1rem; font-weight: 500;">Mobile App Coming Soon</h3>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Testimonials -->
+    <section id="testimonials" class="testimonials-section">
+        <h2>What Our Users Say</h2>
+        <div class="testimonials-grid">
+            <div class="glass-panel testimonial-card">
+                <p>"FinGuide's dashboard is simple and easy to use. When I ask the AI chatbot a question, the beginner-friendly answers help a lot. The platform is very responsive, and I highly recommend it."</p>
+                <h4 style="color: var(--primary);">- Sarah J.</h4>
+            </div>
+            <div class="glass-panel testimonial-card">
+                <p>"After looking at various apps, I finally zeroed down to FinGuide. The risk assessment questionnaire and AI trend predictions are highly appreciated. I highly recommend FinGuide."</p>
+                <h4 style="color: var(--accent);">- Mark T.</h4>
+            </div>
+            <div class="glass-panel testimonial-card">
+                <p>"My entire portfolio is easily tracked with FinGuide. The software is very easy to use and the whole workflow is seamless for fetching stock insights. We are very happy with their AI quality."</p>
+                <h4 style="color: var(--primary);">- Emily R.</h4>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="security" class="saas-footer">
+        <div class="footer-grid">
+            <div class="footer-column">
+                <h4>Quick Links</h4>
+                <ul>
+                    <li><a href="#">Home</a></li>
+                    <li><a href="#">About Us</a></li>
+                    <li><a href="#">Pricing</a></li>
+                    <li><a href="#">FAQ</a></li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h4>Products</h4>
+                <ul>
+                    <li><a href="#">Dashboard Insights</a></li>
+                    <li><a href="#">Risk Profiler</a></li>
+                    <li><a href="#">AI Chatbot</a></li>
+                    <li><a href="#">Learn</a></li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h4>Security</h4>
+                <ul>
+                    <li class="flex items-center gap-3"><i data-lucide="lock" style="width: 14px; height: 14px;"></i> Bank-level Security</li>
+                    <li class="flex items-center gap-3"><i data-lucide="lock" style="width: 14px; height: 14px;"></i> SHA-256 Encryption</li>
+                    <li class="flex items-center gap-3"><i data-lucide="lock" style="width: 14px; height: 14px;"></i> Multi Geography Backup</li>
+                </ul>
+            </div>
+            <div class="footer-column">
+                <h4>Contact Us</h4>
+                <ul>
+                    <li>support@finguide.com</li>
+                    <li>+1 (555) 123-4567</li>
+                    <li>123 Wall Street, NY</li>
+                </ul>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>Copyright &copy; 2026 FinGuide - All Rights Reserved | Privacy Policy</p>
+        </div>
+    </footer>
+
+    <!-- Lucide script -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        lucide.createIcons();
+    </script>
+</body>
+</html>
